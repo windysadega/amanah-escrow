@@ -4,12 +4,13 @@ import { config as loadDotenv } from "dotenv";
 import {
   BlockfrostProvider,
   customNetwork,
+  KoiosProvider,
   MeshWallet,
   type NetworkInput,
   YaciProvider,
 } from "@meshsdk/core";
 
-import { GiftCardContract } from "./contract.js";
+import { EscrowContract } from "./contract.js";
 import { chainTime, ProtocolSettings, type SettingsDeployment } from "./settings.js";
 
 // Node-only helpers: reading configuration from the environment, persisting the
@@ -34,13 +35,14 @@ const demeterUrl = (network: Network, apiKey: string) =>
 //     needed, and the devnet's faucet (YACI_ADMIN_URL) can fund wallets.
 //   • INDEXER_URL absent → Demeter's Blockfrost-compatible API, which needs
 //     DEMETER_API_KEY.
-export type ChainProvider = BlockfrostProvider | YaciProvider;
+export type ChainProvider = BlockfrostProvider | KoiosProvider | YaciProvider;
 
 export type ProviderConfig =
   | { kind: "yaci"; url: string; adminUrl?: string }
-  | { kind: "blockfrost"; url: string };
+  | { kind: "blockfrost"; url: string }
+  | { kind: "koios"; network: "preview" | "preprod"; token: string };
 
-export type GiftCardEnv = {
+export type EscrowEnv = {
   network: Network;
   networkId: 0 | 1;
   provider: ProviderConfig;
@@ -48,7 +50,7 @@ export type GiftCardEnv = {
 };
 
 export type EnvResult =
-  | { ok: true; env: GiftCardEnv }
+  | { ok: true; env: EscrowEnv }
   | { ok: false; missing: string[] };
 
 /**
@@ -77,14 +79,24 @@ export function loadEnv(
   if (!(network in NETWORK_IDS))
     missing.push("CARDANO_NETWORK (one of preview|preprod|mainnet)");
 
-  // The connection seam: a local devnet (INDEXER_URL) wins over Demeter.
+  // The connection seam: a local devnet (INDEXER_URL) wins, then an explicit
+  // Koios choice (USE_KOIOS=1, free tier, optional KOIOS_TOKEN), then Demeter.
   let provider: ProviderConfig;
   if (indexerUrl) {
     const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
     provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
+  } else if ((process.env.USE_KOIOS ?? "").trim() === "1") {
+    if (network === "mainnet") {
+      missing.push("USE_KOIOS supports preview|preprod here; use DEMETER_API_KEY for mainnet");
+    }
+    provider = {
+      kind: "koios",
+      network: network === "preprod" ? "preprod" : "preview",
+      token: (process.env.KOIOS_TOKEN ?? "").trim(),
+    };
   } else {
     const apiKey = (process.env.DEMETER_API_KEY ?? "").trim();
-    if (!apiKey) missing.push("DEMETER_API_KEY (or start a local devnet: INDEXER_URL)");
+    if (!apiKey) missing.push("DEMETER_API_KEY (or USE_KOIOS=1, or start a local devnet: INDEXER_URL)");
     provider = {
       kind: "blockfrost",
       url: demeterUrl(network in NETWORK_IDS ? network : "preview", apiKey),
@@ -114,6 +126,9 @@ export function createProvider(config: ProviderConfig): ChainProvider {
       ? new YaciProvider(config.url, config.adminUrl)
       : new YaciProvider(config.url);
   }
+  if (config.kind === "koios") {
+    return new KoiosProvider(config.network, config.token);
+  }
   // A URL (not a project id) selects Mesh's custom-endpoint mode.
   return new BlockfrostProvider(config.url);
 }
@@ -126,7 +141,7 @@ export function createProvider(config: ProviderConfig): ChainProvider {
  * the latest block's time and slot.
  */
 export async function resolveNetwork(
-  env: GiftCardEnv,
+  env: EscrowEnv,
   provider: ChainProvider,
 ): Promise<NetworkInput> {
   if (env.provider.kind !== "yaci") return env.network;
@@ -180,7 +195,7 @@ export function saveDeployment(
  * Wire up a provider (Yaci devnet or Demeter, per the environment) and a
  * mnemonic-backed MeshWallet. The wallet is initialized and ready to use.
  */
-export async function createWalletFromEnv(env: GiftCardEnv): Promise<{
+export async function createWalletFromEnv(env: EscrowEnv): Promise<{
   wallet: MeshWallet;
   provider: ChainProvider;
 }> {
@@ -201,14 +216,14 @@ export async function createWalletFromEnv(env: GiftCardEnv): Promise<{
 
 /**
  * Wire up the provider, the wallet, the Settings instance in `deployment`, and
- * a GiftCardContract gated by it. Backend convenience; a frontend constructs
- * ProtocolSettings / GiftCardContract directly with its own wallet.
+ * a EscrowContract gated by it. Backend convenience; a frontend constructs
+ * ProtocolSettings / EscrowContract directly with its own wallet.
  */
-export async function createGiftCardContractFromEnv(options: {
-  env: GiftCardEnv;
+export async function createEscrowContractFromEnv(options: {
+  env: EscrowEnv;
   deployment: SettingsDeployment;
 }): Promise<{
-  contract: GiftCardContract;
+  contract: EscrowContract;
   settings: ProtocolSettings;
   wallet: MeshWallet;
   provider: ChainProvider;
@@ -218,7 +233,7 @@ export async function createGiftCardContractFromEnv(options: {
   const network = await resolveNetwork(env, provider);
 
   const settings = new ProtocolSettings({ provider, wallet, network, deployment });
-  const contract = new GiftCardContract({
+  const contract = new EscrowContract({
     provider,
     network,
     wallet,

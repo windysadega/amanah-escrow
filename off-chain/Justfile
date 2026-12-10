@@ -1,5 +1,5 @@
-# Off-chain component (MeshJS + contracts-library, beta) — GiftCard gated by
-# the Settings protocol's pause flag
+# Off-chain component (MeshJS + contracts-library, beta) — Amanah escrow
+# gated by the Settings protocol's pause flag
 # Part of amanah-escrow
 #
 # @meshsdk/core is pinned exactly in package.json, within the Mesh 2 peer
@@ -31,7 +31,7 @@ dev: _install
     npm run start
 
 # Launch the Settings instance (pause_protocol = false), owned by your wallet's
-# key, and save it to settings.json. Gift cards are bound to it. <delay> is the
+# key, and save it to settings.json. Escrows are bound to it. <delay> is the
 # minimum ms between proposing a change and applying it.
 settings-init delay="0": _install
     npx tsx src/cli.ts settings-init {{delay}}
@@ -44,17 +44,29 @@ pause: _install
 unpause: _install
     npx tsx src/cli.ts unpause
 
-# Create a gift card: mint a token and lock <lovelace> at the script address.
-# Submits to the local devnet if one is running (INDEXER_URL in ../.env), else
-# to Demeter (needs DEMETER_API_KEY). Needs MNEMONIC either way — see
-# .env.example.
-create token lovelace: _install
-    npx tsx src/cli.ts create {{token}} {{lovelace}}
+# Lock a milestone escrow: <lovelace> to the script for <sellerAddress>,
+# approval window <approvalMinutes>, then claim grace <graceMinutes>.
+# Submits to the local devnet if one is running (INDEXER_URL in ../.env),
+# else to the configured provider (USE_KOIOS=1 or DEMETER_API_KEY).
+# Needs MNEMONIC either way — see .env.example.
+lock seller milestone lovelace approval_minutes grace_minutes: _install
+    npx tsx src/cli.ts lock {{seller}} {{milestone}} {{lovelace}} {{approval_minutes}} {{grace_minutes}}
 
-# Redeem the gift card produced by the create transaction <txhash>. Fails while
-# the protocol is paused.
-redeem txhash: _install
-    npx tsx src/cli.ts redeem {{txhash}}
+# Buyer approves the escrow locked by <lockTxHash> (before its deadline).
+approve lock_tx: _install
+    npx tsx src/cli.ts approve {{lock_tx}}
+
+# Seller claims the escrow locked by <lockTxHash> (inside the grace window).
+claim lock_tx: _install
+    npx tsx src/cli.ts claim {{lock_tx}}
+
+# Buyer refunds the escrow locked by <lockTxHash> (after the grace window).
+refund lock_tx: _install
+    npx tsx src/cli.ts refund {{lock_tx}}
+
+# List escrows currently locked at the script address.
+list: _install
+    npx tsx src/cli.ts list
 
 clean:
     @rm -rf node_modules dist
