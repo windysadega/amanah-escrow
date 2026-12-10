@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amanah — milestone escrow on Cardano</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { margin: 0 auto; max-width: 880px; padding: 24px 16px 64px; line-height: 1.5; }
+      h1 { margin-bottom: 4px; }
+      .sub { opacity: 0.75; margin-top: 0; }
+      section { border: 1px solid #8884; border-radius: 12px; padding: 16px; margin: 16px 0; }
+      label { display: block; margin: 10px 0 4px; font-size: 0.9em; opacity: 0.85; }
+      input { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; border: 1px solid #8886; }
+      button { padding: 8px 16px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; }
+      button:disabled { opacity: 0.45; cursor: not-allowed; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .escrow { border-top: 1px solid #8884; padding: 12px 0; }
+      .phase { font-weight: 700; text-transform: capitalize; }
+      .timeline { position: relative; height: 10px; border-radius: 5px; background: #8883; margin: 8px 0 4px; overflow: hidden; }
+      .timeline .approval { position: absolute; left: 0; top: 0; bottom: 0; background: #2e9e5b; }
+      .timeline .grace { position: absolute; top: 0; bottom: 0; background: #e0a100; }
+      .timeline .now { position: absolute; top: -2px; bottom: -2px; width: 3px; background: currentColor; }
+      .mono { font-family: ui-monospace, monospace; font-size: 0.85em; word-break: break-all; }
+      #log { white-space: pre-wrap; font-size: 0.9em; }
+    </style>
+  </head>
+  <body>
+    <h1>Amanah</h1>
+    <p class="sub">
+      Milestone escrow on Cardano preprod. The buyer locks payment, approves
+      delivery before the deadline — or the seller claims after silence inside
+      the grace window — or the buyer refunds after it. No arbiter, no custody.
+    </p>
+
+    <section>
+      <div class="row">
+        <button id="connect">Connect wallet</button>
+        <span id="wallet-status">No wallet connected. Use a CIP-30 wallet on preprod.</span>
+      </div>
+      <p class="mono" id="script-info"></p>
+    </section>
+
+    <section>
+      <h2>Lock a milestone escrow</h2>
+      <label>Seller address (preprod)</label>
+      <input id="seller" placeholder="addr_test1..." />
+      <label>Milestone id</label>
+      <input id="milestone" placeholder="milestone-1" />
+      <label>Amount (ADA)</label>
+      <input id="amount" type="number" min="2" step="0.1" value="5" />
+      <label>Approval window (minutes from now)</label>
+      <input id="approval-minutes" type="number" min="1" value="60" />
+      <label>Claim grace window (minutes after the deadline)</label>
+      <input id="grace-minutes" type="number" min="1" value="60" />
+      <p><button id="lock" disabled>Lock escrow</button></p>
+    </section>
+
+    <section>
+      <h2>Escrows at the script address</h2>
+      <div class="row"><button id="refresh">Refresh</button><span id="escrow-status"></span></div>
+      <div id="escrows"></div>
+    </section>
+
+    <section>
+      <h2>Log</h2>
+      <div id="log"></div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
