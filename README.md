@@ -27,11 +27,14 @@ blocked**, so a paused protocol can always return funds to buyers.
 - Network: **Cardano preprod**
 - Escrow validator (unparameterised) script hash:
   `6c991166de3a46e7039ca7905cbe650af86c712b61b1bb8470133522`
-- Escrow script address (parameterised by the Settings deployment below):
-  _filled in after deployment_
-- Settings policy ID: _filled in after deployment_
-- Settings deployment (seed UTxO, auth key hash): _filled in after deployment_
-- Demo escrow transactions: _filled in after deployment_
+- Escrow script hash (parameterised): `331613288b189ac45fdd1311d1d8b8ff3c9fb935fbc31fe3fe1e203e`
+- Escrow script address: `addr_test1wqe3vyeg3vvf43zlm5f3r5wchrlne8aexhaux8lrlc0zq0s09qyrq`
+- Settings policy ID: `23269256b3542a16613cf8c09f290259803657a8dfe911c2d3bd0f75`
+- Settings launch tx: `adae83dedbb6cf25e8258c836f78ba817a6c8b1f9809fa72ecb409134a895b5a`
+  (seed UTxO `a8ba44008ef38ccd2bc9888a418db076a925fecb0f961f101a9daf1335016193#0`,
+  auth key hash `a75396daaf327f18e12e7dcf4ed3b731232a6e67aba04c6aef6c1629`, apply delay 0)
+- Demo escrow lock tx (milestone `demo-1`, 5 tADA):
+  `f56f4c6eb5117e8a4407d90130d2cfe6423be4477ed115a42299845a299f4336`
 
 ## Architecture
 

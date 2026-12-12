@@ -118,6 +118,46 @@ export function loadEnv(
   };
 }
 
+// Koios' free tier returns [] to Mesh's bundled axios client (verified
+// 2026-12-12: same address_info POST via fetch returns the UTxOs, via the
+// provider's axios returns []). Override the two POST paths we rely on —
+// address UTxOs and tx submission — with fetch; everything else (GETs)
+// works through the parent class.
+class FetchKoiosProvider extends KoiosProvider {
+  private readonly base: string;
+  constructor(network: "preview" | "preprod", token?: string) {
+    super(network, token ? token : undefined);
+    this.base = `https://${network}.koios.rest/api/v1`;
+  }
+  override async fetchAddressUTxOs(address: string, asset?: string) {
+    const res = await fetch(`${this.base}/address_info`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ _addresses: [address] }),
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as Array<{ utxo_set?: unknown[] }>;
+    const utxos = data.flatMap((info) => info.utxo_set ?? [])
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .map((utxo) => (this as any).toUTxO(utxo, address));
+    return asset !== undefined
+      ? utxos.filter((u: { output: { amount: Array<{ unit: string }> } }) =>
+          u.output.amount.some((a) => a.unit === asset))
+      : utxos;
+  }
+  override async submitTx(tx: string): Promise<string> {
+    const bytes = Uint8Array.from(Buffer.from(tx, "hex"));
+    const res = await fetch(`${this.base}/submittx`, {
+      method: "POST",
+      headers: { "Content-Type": "application/cbor" },
+      body: bytes,
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(`Koios submittx ${res.status}: ${text.slice(0, 200)}`);
+    return text.replace(/"/g, "").trim();
+  }
+}
+
 /** Construct the chain provider described by the resolved environment. */
 export function createProvider(config: ProviderConfig): ChainProvider {
   if (config.kind === "yaci") {
@@ -127,7 +167,7 @@ export function createProvider(config: ProviderConfig): ChainProvider {
       : new YaciProvider(config.url);
   }
   if (config.kind === "koios") {
-    return new KoiosProvider(config.network, config.token);
+    return new FetchKoiosProvider(config.network, config.token);
   }
   // A URL (not a project id) selects Mesh's custom-endpoint mode.
   return new BlockfrostProvider(config.url);

@@ -1,0 +1,96 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+5 0 obj
+<< /Length 2922 >>
+stream
+BT /F1 11 Tf 50 790 Td 14 TL
+(Amanah — Pitch Draft \(Cardano DevX Hackathon\)) Tj T*
+() Tj T*
+(Prepared 2026-12-12. For the final commit \(pitch PDF\) or the 15 Dec shortlist call.) Tj T*
+(Final submission: 14 Dec 2026 01:00 WIB \(13 Dec 18:00 UTC\) — repo URL + final commit SHA.) Tj T*
+(Repo: https://github.com/windysadega/amanah-escrow \(HEAD 0dc0004 at draft time\)) Tj T*
+() Tj T*
+(#One-liner) Tj T*
+(Amanah is milestone-based payment escrow on Cardano preprod: funds for each) Tj T*
+(milestone sit in their own script UTxO, and time itself decides who can move) Tj T*
+(them — buyer approves, or the seller claims after silence, or the buyer is) Tj T*
+(refunded. No arbiter, no custody, no trust in a middleman.) Tj T*
+() Tj T*
+(#Problem) Tj T*
+(Freelance and vendor payments need trust on both sides. Centralised escrow) Tj T*
+(adds custody risk, fees, and opaque dispute handling. On-chain escrow usually) Tj T*
+(still needs an arbiter key that can be lost, coerced, or abused.) Tj T*
+() Tj T*
+(#Solution — three non-overlapping time windows) Tj T*
+(Each milestone is one UTxO with an immutable datum \(buyer, seller,) Tj T*
+(milestone_id, amount, approval_deadline, claim_grace_end\):) Tj T*
+(1. Approve — buyer signs before the deadline → seller is paid exactly amount.) Tj T*
+(2. ClaimAfterSilence — seller signs inside the grace window if the buyer went) Tj T*
+(   silent → seller is paid exactly amount.) Tj T*
+(3. Refund — buyer signs after grace end → buyer is refunded exactly amount.) Tj T*
+(The windows never overlap, so at any moment exactly one party can act.) Tj T*
+() Tj T*
+(#Security choices) Tj T*
+(- Exactly one script input per transaction \(kills double-satisfaction\).) Tj T*
+(- Payout output must be exactly amount to the correct party.) Tj T*
+(- No continuing escrow output — a milestone settles once, completely.) Tj T*
+(- Immutable datum; deadlines are part of the locked terms, not admin settings.) Tj T*
+() Tj T*
+(#Built with) Tj T*
+(- cardano-init scaffold + ContractsLibrary \(Settings deployment pattern\).) Tj T*
+(- Aiken validator, 13 validator tests passing.) Tj T*
+(- MeshJS off-chain transaction builders, 11 tests passing.) Tj T*
+(- Vite frontend \(CIP-30\) with a visual approve/claim/refund timeline —) Tj T*
+(  the innovation angle: the time windows are transparent to both parties.) Tj T*
+(- just build + just test green. Devnet e2e replaced by a real preprod) Tj T*
+(  transaction as end-to-end evidence \(VM has no Java/Yaci DevKit\).) Tj T*
+() Tj T*
+(#Status / remaining before final commit) Tj T*
+(- [x] Preprod faucet funds → Settings deploy \(tx adae83de…\) → lock demo milestone \(tx) Tj T*
+(f56f4c6e…\)) Tj T*
+(- [x] README: script address addr_test1wqe3vyeg3… + Settings policy 23269256…) Tj T*
+(- [x] Pitch PDF in repo \(this file\)) Tj T*
+(- [ ] Final form: repo URL + final commit SHA before 14 Dec 01:00 WIB) Tj T*
+() Tj T*
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 7 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 273 >>
+stream
+BT /F1 11 Tf 50 790 Td 14 TL
+(#Roadmap \(post-hackathon\)) Tj T*
+(Arbiter/dispute path, native-token milestones, batch milestones per contract,) Tj T*
+(indexing for a seller/buyer dashboard, mainnet ship \(Cardano Foundation) Tj T*
+(ship-to-mainnet prize track\).) Tj T*
+ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+0000003291 00000 n 
+0000003417 00000 n 
+trailer << /Size 8 /Root 1 0 R >>
+startxref
+3741
+%%EOF
